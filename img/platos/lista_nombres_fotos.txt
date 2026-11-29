@@ -1,0 +1,46 @@
+# Listado exacto de los 34 archivos .jpg para C:\Proyectos\Jarvis_HUD\webs\raices_sabores\img\platos\
+# Suelta tus fotos con exactamente estos nombres (minúsculas, sin tildes ni espacios):
+
+# Pescados y Mariscos (5)
+ceviche.jpg
+jalea_mixta.jpg
+arroz_con_mariscos.jpg
+chaufa_de_mariscos.jpg
+parihuela.jpg
+
+# Platos Criollos (9)
+arroz_con_pato_o_pollo.jpg
+seco_de_res_con_frijoles_y_arroz.jpg
+pato_guisado_estilo_norteno_con_yuca_y_arroz.jpg
+aji_de_gallina.jpg
+carapulcra_con_sopa_seca.jpg
+asado_de_res_con_pure_y_arroz.jpg
+tallarines_verdes_con_chuleta_y_papa_a_la_huancaina.jpg
+tallarines_rojos_de_pollo_con_papa_a_la_huancaina.jpg
+tamales_verdes_criollos.jpg
+
+# Sopas Peruanas (5)
+sopa_menestron.jpg
+sopa_criolla.jpg
+caldo_de_gallina.jpg
+sopa_shambar.jpg
+sopa_de_mote.jpg
+
+# Envasados al Vacío (13)
+envasado_seco_de_res.jpg
+envasado_pato_guisado.jpg
+envasado_asado_de_res.jpg
+envasado_carrilleras_de_res_cerdo.jpg
+envasado_carapulcra.jpg
+envasado_tamales_criollos.jpg
+envasado_tamales_verdes.jpg
+envasado_anticuchos_con_rachi.jpg
+envasado_higado_estilo_carretillero.jpg
+envasado_chicharron_de_cerdo.jpg
+envasado_jamon_del_pais.jpg
+envasado_frijoles.jpg
+envasado_yuca_cocida.jpg
+
+# Ajíes (2)
+aji_de_polleria.jpg
+aji_chifero.jpg

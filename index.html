@@ -1,1 +1,415 @@
-﻿<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><title>raices-y-sabores</title></head><body><h1>raices-y-sabores</h1><p>Proyecto en desarrollo.</p></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAÍCES &amp; SABORES — Comida Peruana Tradicional en Madrid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { background: #FAF6F0; color: #2C1A12; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-playfair { font-family: 'Playfair Display', serif; }
+    .tab-btn.active { background: #B44318; color: #FFFFFF; border-color: #B44318; }
+    .logo-fallback { object-fit: contain !important; background-color: #FAF6F0 !important; padding: 14px; }
+
+    /* Hero fluido */
+    .hero-bg-text { font-size: clamp(2.3rem, 11vw, 9.5rem); max-width: 100%; }
+    .hero-title { font-size: clamp(1.65rem, 6.2vw, 3.75rem); }
+    .hero-sub { font-size: clamp(0.92rem, 3.3vw, 1.125rem); }
+
+    @media (max-width: 768px) {
+      .header-inner { padding: 10px 14px; gap: 10px; }
+      .header-brand { flex: 1 1 auto; min-width: 0; }
+      .header-brand-title { font-size: 0.95rem !important; }
+      .header-brand-sub { font-size: 0.56rem !important; letter-spacing: 0.12em !important; }
+      .header-cesta { flex: 0 0 auto; padding: 8px 12px !important; font-size: 0.8rem !important; min-height: 40px; }
+      .header-search { order: 3; flex: 1 1 100%; min-width: 0 !important; max-width: 100% !important; }
+      .header-search input { min-height: 42px; font-size: 0.88rem; }
+
+      #inicio { padding: 42px 16px !important; }
+      .hero-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .hero-badges span { font-size: 0.72rem; padding: 6px 11px; }
+
+      .filtros-wrap { width: 100%; overflow: hidden; }
+      #filtros-cat {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 6px;
+        gap: 8px;
+      }
+      #filtros-cat::-webkit-scrollbar { display: none; }
+      #filtros-cat .tab-btn { flex: 0 0 auto; white-space: nowrap; min-height: 38px; }
+
+      .card-actions button { min-height: 44px; font-size: 0.82rem; }
+      .wa-cta-btn { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 320px; }
+    }
+
+    @media (max-width: 639px) {
+      #grid-carta { grid-template-columns: 1fr; gap: 16px; }
+    }
+    @media (min-width: 640px) and (max-width: 1023px) {
+      #grid-carta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- Barra superior marrón oscuro -->
+  <div class="bg-[#2C1A12] text-white text-xs sm:text-[13px] font-medium py-2 px-4 text-center tracking-wide">
+    Comida peruana preparada por chef profesional con más de 20 años de experiencia · Entrega a domicilio en Madrid
+  </div>
+
+  <!-- Cabecera blanca sticky -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E8DFD3] shadow-sm">
+    <div class="header-inner max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <a href="#inicio" class="header-brand flex items-center gap-2.5 sm:gap-3">
+        <img src="logo.jpg" alt="RAÍCES & SABORES" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-[#B44318] shrink-0" />
+        <div class="min-w-0">
+          <span class="header-brand-title font-cinzel text-lg sm:text-xl font-extrabold uppercase tracking-wider text-[#2C1A12] block leading-none truncate">RAÍCES &amp; SABORES</span>
+          <span class="header-brand-sub text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#B44318] block truncate">COMIDA PERUANA TRADICIONAL</span>
+        </div>
+      </a>
+
+      <div class="header-search flex-1 min-w-[220px] max-w-md">
+        <input id="buscador" type="search" oninput="renderCarta()" placeholder="Buscar plato (ceviche, seco, tamales...)"
+               class="w-full rounded-xl border border-[#E8DFD3] bg-[#FAF6F0] px-4 py-2 text-sm text-[#2C1A12] focus:outline-none focus:border-[#B44318]" />
+      </div>
+
+      <button onclick="toggleCesta()" class="header-cesta px-4 py-2.5 rounded-xl bg-[#B44318] hover:bg-[#963612] text-white text-sm font-bold transition flex items-center gap-2 shadow-sm">
+        <span>Mi Cesta</span>
+        <span id="cesta-count" class="px-2 py-0.5 rounded-full bg-white text-[#B44318] text-xs font-extrabold">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Banner Hero de ancho completo -->
+  <section id="inicio" class="relative overflow-hidden py-16 sm:py-24 px-4 sm:px-6 text-white text-center"
+           style="background: linear-gradient(125deg, #4A5226 0%, #9E7324 48%, #B44318 100%);">
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-0 flex items-center justify-center opacity-10 overflow-hidden">
+      <span class="hero-bg-text font-cinzel font-extrabold uppercase tracking-widest whitespace-nowrap">RAÍCES &amp; SABORES</span>
+    </div>
+    <div class="relative z-10 max-w-4xl mx-auto space-y-5 sm:space-y-6">
+      <h1 class="hero-title font-cinzel font-extrabold uppercase tracking-wider leading-tight">
+        SABOR, TRADICIÓN Y HERENCIA
+      </h1>
+      <p class="hero-sub text-white/90 max-w-2xl mx-auto leading-relaxed">
+        Comida peruana artesanal con entrega a domicilio en Madrid, preparada al detalle por un chef profesional con más de 20 años de experiencia en cocina tradicional y criolla.
+      </p>
+      <div class="hero-badges flex flex-wrap justify-center gap-2.5 text-xs font-semibold">
+        <span class="px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur border border-white/25">Chef +20 años de experiencia</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur border border-white/25">Receta 100% artesanal</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur border border-white/25">Envasados al vacío listos</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur border border-white/25">Entrega en Madrid</span>
+      </div>
+      <div class="pt-2">
+        <a href="https://wa.me/34624720522?text=Hola%20Ra%C3%ADces%20%26%20Sabores%2C%20quiero%20consultar%20disponibilidad%20y%20hacer%20un%20pedido." target="_blank"
+           class="wa-cta-btn inline-block px-7 py-3.5 rounded-xl bg-white text-[#2C1A12] hover:bg-[#FAF6F0] font-bold text-sm shadow-lg transition">
+          Pedidos Directos por WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Carta y filtros -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 sm:space-y-8 w-full">
+    <div class="filtros-wrap flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+      <div class="flex flex-wrap gap-2" id="filtros-cat">
+        <button onclick="setCat('Todos los Platos', this)" class="tab-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-[#E8DFD3] transition">Todos los Platos (<span id="cnt-all">0</span>)</button>
+        <button onclick="setCat('Pescados y Mariscos', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-[#E8DFD3] bg-white transition">Pescados y Mariscos (<span id="cnt-mariscos">0</span>)</button>
+        <button onclick="setCat('Platos Criollos', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-[#E8DFD3] bg-white transition">Platos Criollos (<span id="cnt-criollo">0</span>)</button>
+        <button onclick="setCat('Sopas Peruanas', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-[#E8DFD3] bg-white transition">Sopas Peruanas (<span id="cnt-sopas">0</span>)</button>
+        <button onclick="setCat('Envasados al Vacío', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-[#E8DFD3] bg-white transition">Envasados al Vacío (<span id="cnt-vacio">0</span>)</button>
+        <button onclick="setCat('Ajíes', this)" class="tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-[#E8DFD3] bg-white transition">Ajíes (<span id="cnt-ajies">0</span>)</button>
+      </div>
+      <span id="contador-visible" class="text-xs font-semibold text-[#6B6259]"></span>
+    </div>
+
+    <!-- Cuadrícula de 4 columnas -->
+    <div id="grid-carta" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+  </main>
+
+  <!-- Cajón lateral deslizante (CESTA DE COMPRA) -->
+  <aside id="drawer-cesta" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-white border-l border-[#E8DFD3] shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 bg-[#2C1A12] text-white flex items-center justify-between">
+      <h2 class="font-cinzel text-lg font-bold uppercase tracking-wider">CESTA DE COMPRA</h2>
+      <button onclick="toggleCesta()" class="text-xl text-white/80 hover:text-white">✕</button>
+    </div>
+    <div id="cesta-items" class="flex-1 p-5 space-y-3 overflow-y-auto text-sm text-[#6B6259]">
+      <p>Tu cesta está vacía. Añade platos de la carta para consultar disponibilidad.</p>
+    </div>
+    <div class="p-5 border-t border-[#E8DFD3] bg-[#FAF6F0]">
+      <button onclick="enviarPedidoWA()" class="w-full py-3.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm transition shadow-sm">
+        Pedir por WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <!-- Ficha Modal -->
+  <div id="modal-ficha" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white border border-[#E8DFD3] overflow-hidden shadow-2xl">
+      <img id="ficha-img" src="logo.jpg" onerror="this.src='logo.jpg'" alt="Plato" class="w-full h-48 object-cover bg-[#FAF6F0]" />
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="ficha-tag" class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded bg-[#2C1A12] text-white"></span>
+          <button onclick="cerrarFicha()" class="text-lg text-[#6B6259] hover:text-[#2C1A12]">✕</button>
+        </div>
+        <h3 id="ficha-nombre" class="font-cinzel text-xl font-bold uppercase text-[#2C1A12]"></h3>
+        <p id="ficha-desc" class="text-sm text-[#6B6259] leading-relaxed"></p>
+        <div class="p-3 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] text-xs text-[#2C1A12]">
+          <strong>Ingredientes y preparación:</strong> <span id="ficha-prep"></span>
+        </div>
+        <button id="ficha-add" class="w-full py-3 rounded-xl bg-[#B44318] hover:bg-[#963612] text-white font-bold text-sm transition">+ Añadir a la Cesta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer marrón oscuro 3 columnas -->
+  <footer class="bg-[#2C1A12] text-white/90 mt-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid md:grid-cols-3 gap-8 text-sm">
+      <div class="space-y-3">
+        <div class="flex items-center gap-3">
+          <img src="logo.jpg" alt="RAÍCES & SABORES" class="w-11 h-11 rounded-full object-cover border border-[#E5A93C]" />
+          <span class="font-cinzel text-lg font-bold uppercase tracking-wider text-white">RAÍCES &amp; SABORES</span>
+        </div>
+        <p class="text-xs text-white/75 leading-relaxed">
+          Cocina peruana tradicional elaborada artesanalmente en Madrid. Sabores auténticos preparados al día y envasados al vacío listos para tu mesa.
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 class="font-cinzel text-sm font-bold uppercase tracking-wider text-[#E5A93C]">ATENCIÓN &amp; PEDIDOS</h3>
+        <p class="text-xs text-white/80">
+          WhatsApp: <a href="https://wa.me/34624720522" target="_blank" class="underline font-bold text-white">+34 624 72 05 22</a>
+        </p>
+        <p class="text-xs text-white/80">
+          Instagram: <a href="https://instagram.com/raicesysaboresmadrid" target="_blank" class="underline font-semibold text-white">@raicesysaboresmadrid</a>
+        </p>
+        <p class="text-xs text-white/65">Web: raicesysaboreses.com · Entrega a domicilio en Madrid</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 class="font-cinzel text-sm font-bold uppercase tracking-wider text-[#E5A93C]">GARANTÍA DE CHEF</h3>
+        <p class="text-xs text-white/75 leading-relaxed">
+          Más de 20 años de experiencia profesional en gastronomía peruana cuidando cada aderezo, punto de cocción e higiene alimentaria.
+        </p>
+        <button onclick="document.getElementById('modal-legal').classList.remove('hidden');document.getElementById('modal-legal').classList.add('flex')" class="text-xs underline text-white/80 hover:text-white">
+          Aviso Legal
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Aviso Legal -->
+  <div id="modal-legal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white border border-[#E8DFD3] p-6 space-y-4 text-sm text-[#6B6259]">
+      <div class="flex items-center justify-between">
+        <h3 class="font-cinzel text-lg font-bold uppercase text-[#2C1A12]">Aviso Legal — RAÍCES &amp; SABORES</h3>
+        <button onclick="document.getElementById('modal-legal').classList.add('hidden');document.getElementById('modal-legal').classList.remove('flex')" class="text-lg">✕</button>
+      </div>
+      <p>Titular: Raíces &amp; Sabores (raicesysaboreses.com). Atención directa por WhatsApp (+34 624 72 05 22) e Instagram (@raicesysaboresmadrid).</p>
+      <p>Los mensajes enviados por WhatsApp se emplean exclusivamente para confirmar disponibilidad, alérgenos y entrega a domicilio en Madrid.</p>
+    </div>
+  </div>
+
+  <script>
+    const PLATOS = [
+      // Pescados y Mariscos
+      { id: 'ceviche', cat: 'Pescados y Mariscos', tag: 'MARISCOS', query: 'ceviche peruano', nombre: 'Ceviche', desc: 'Pescado fresco marinado al instante en leche de tigre cítrica.', prep: 'Pescado del día, zumo de lima, ají limo, cebolla morada, boniato y choclo.' },
+      { id: 'jalea-mixta', cat: 'Pescados y Mariscos', tag: 'MARISCOS', query: 'jalea mixta peruana', nombre: 'Jalea mixta', desc: 'Chicharrón crujiente de pescado y mariscos con salsa criolla.', prep: 'Pescado, calamar y langostinos empanizados, yuca frita y zarza criolla.' },
+      { id: 'arroz-mariscos', cat: 'Pescados y Mariscos', tag: 'MARISCOS', query: 'arroz con mariscos peruano', nombre: 'Arroz con Mariscos', desc: 'Arroz meloso en aderezo rojo peruano con mariscos seleccionados.', prep: 'Arroz, mix de mariscos, ají panca, ají amarillo, culantro y vino blanco.' },
+      { id: 'chaufa-mariscos', cat: 'Pescados y Mariscos', tag: 'MARISCOS', query: 'arroz chaufa mariscos', nombre: 'Chaufa de mariscos', desc: 'Salteado al wok con mariscos, tortilla de huevo y cebollino.', prep: 'Arroz salteado a fuego vivo, mariscos, sillao, kion y cebolla china.' },
+      { id: 'parihuela', cat: 'Pescados y Mariscos', tag: 'MARISCOS', query: 'parihuela peruana', nombre: 'Parihuela', desc: 'Concentrado marino intenso de pescados y mariscos.', prep: 'Caldo concentrado de pescado, chicha de jora, ají panca y mariscos frescos.' },
+
+      // Platos Criollos
+      { id: 'arroz-pato-pollo', cat: 'Platos Criollos', tag: 'CRIOLLO', query: 'arroz con pato peruano', nombre: 'Arroz con pato o pollo', desc: 'Arroz verde aromático cocinado en cerveza negra y cilantro.', prep: 'Pato o pollo dorado, culantro licuado, cerveza negra, arvejas y pimiento.' },
+      { id: 'seco-res', cat: 'Platos Criollos', tag: 'CRIOLLO', query: 'seco de res con frijoles', nombre: 'Seco de res con frijoles y arroz', desc: 'Guiso tierno de ternera al cilantro con frijoles cremosos.', prep: 'Ternera estofada en cilantro y chicha, acompañada de frejoles y arroz blanco.' },
+      { id: 'pato-norteno', cat: 'Platos Criollos', tag: 'CRIOLLO', query: 'pato guisado norteno peru', nombre: 'Pato guisado estilo norteño con yuca y arroz', desc: 'Receta norteña tradicional con yuca sancochada y arroz.', prep: 'Pato macerado en chicha de jora, ají mirasol, cilantro, yuca y arroz.' },
+      { id: 'aji-gallina', cat: 'Platos Criollos', tag: 'CRIOLLO', query: 'aji de gallina peruano', nombre: 'Ají de gallina', desc: 'Crema suave y especiada de ají amarillo con pechuga deshilachada.', prep: 'Pechuga de ave, ají amarillo, pan remojado, nueces, queso y papa.' },
+      { id: 'carapulcra-sopa-seca', cat: 'Platos Criollos', tag: 'CRIOLLO', query: 'carapulcra con sopa seca', nombre: 'Carapulcra con sopa seca', desc: 'Clásica combinación chinchana de papa seca y tallarín aderezado.', prep: 'Papa seca tostada, cerdo, ají panca, maní y tallarines al estilo chinchano.' },
+      { id: 'asado-res', cat: 'Platos Criollos', tag: 'CRIOLLO', query: 'asado de res con pure', nombre: 'Asado de res con puré y arroz', desc: 'Corte de ternera cocinado en su jugo con puré cremoso.', prep: 'Redondo de ternera en salsa de verduras y vino, puré de patata y arroz.' },
+      { id: 'tallarines-verdes', cat: 'Platos Criollos', tag: 'CRIOLLO', query: 'tallarines verdes peruanos', nombre: 'Tallarines verdes con chuleta y papa a la huancaína', desc: 'Pasta en salsa verde criolla con chuleta dorada y huancaína.', prep: 'Albahaca, espinaca, queso fresco, chuleta a la plancha y salsa huancaína.' },
+      { id: 'tallarines-rojos', cat: 'Platos Criollos', tag: 'CRIOLLO', query: 'tallarines rojos peruanos', nombre: 'Tallarines rojos de pollo con papa a la huancaína', desc: 'Tallarines en salsa criolla de tomate con pollo guisado.', prep: 'Tomate, ají panca, laurel, pollo estofado y guarnición de papa a la huancaína.' },
+      { id: 'tamales-verdes-criollos', cat: 'Platos Criollos', tag: 'CRIOLLO', query: 'tamal peruano', nombre: 'Tamales verdes/criollos', desc: 'Masa artesanal envuelta en hoja de plátano con relleno tradicional.', prep: 'Maíz molido, aderezo criollo o cilantro, relleno de cerdo/pollo, aceituna y huevo.' },
+
+      // Sopas Peruanas
+      { id: 'sopa-menestron', cat: 'Sopas Peruanas', tag: 'SOPAS', query: 'menestron peruano', nombre: 'Sopa Menestrón', desc: 'Sopa sustanciosa de verduras, carne, pasta y albahaca fresca.', prep: 'Res, yuca, choclo, frejoles, fideos gruesos y pesto criollo de albahaca.' },
+      { id: 'sopa-criolla', cat: 'Sopas Peruanas', tag: 'SOPAS', query: 'sopa criolla peruana', nombre: 'Sopa criolla', desc: 'Caldo reconfortante con cabello de ángel, carne, leche y huevo.', prep: 'Carne picada, ají panca, fideos finos, leche evaporada, huevo y pan tostado.' },
+      { id: 'caldo-gallina', cat: 'Sopas Peruanas', tag: 'SOPAS', query: 'caldo de gallina peruano', nombre: 'Caldo de gallina', desc: 'Caldo tradicional concentrado con fideos, papa amarilla y kion.', prep: 'Cocción lenta con jengibre, fideos, papa, huevo duro y cebolla china.' },
+      { id: 'sopa-shambar', cat: 'Sopas Peruanas', tag: 'SOPAS', query: 'shambar trujillano', nombre: 'Sopa shambar', desc: 'Sopa trujillana de trigo, menestras variadas y hierbabuena.', prep: 'Trigo resbalado, garbanzos, habas, carnes ahumadas y hierbabuena.' },
+      { id: 'sopa-mote', cat: 'Sopas Peruanas', tag: 'SOPAS', query: 'patasca sopa de mote', nombre: 'Sopa de mote', desc: 'Caldo andino tradicional con maíz mote tierno y hierbas.', prep: 'Maíz mote cocido, carnes, hierbabuena y perejil fresco.' },
+
+      // Envasados al Vacío
+      { id: 'vac-seco', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'seco de res peruano', nombre: 'Seco de res', desc: 'Listo para conservar en nevera y calentar en minutos.', prep: 'Guiso artesanal de ternera al cilantro sellado al vacío.' },
+      { id: 'vac-pato', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'pato guisado peruano', nombre: 'Pato guisado', desc: 'Listo para conservar en nevera y calentar.', prep: 'Pato norteño en su salsa tradicional envasado al vacío.' },
+      { id: 'vac-asado', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'asado de res', nombre: 'Asado de res', desc: 'Listo para conservar en nevera y calentar.', prep: 'Asado en su jugo sellado al vacío manteniendo toda su terneza.' },
+      { id: 'vac-carrilleras', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'carrilleras guisadas', nombre: 'Carrilleras de res/cerdo', desc: 'Cocción lenta listos para calentar en casa.', prep: 'Carrilleras estofadas en salsa reducida de vino y especias.' },
+      { id: 'vac-carapulcra', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'carapulcra peruana', nombre: 'Carapulcra', desc: 'Lista para conservar en nevera y calentar.', prep: 'Papa seca guisada con aderezo tradicional sellada al vacío.' },
+      { id: 'vac-tamales-criollos', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'tamal criollo peruano', nombre: 'Tamales criollos', desc: 'Listos para conservar en nevera y calentar al vapor.', prep: 'Tamales rojos tradicionales envasados al vacío.' },
+      { id: 'vac-tamales-verdes', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'tamal verde peruano', nombre: 'Tamales verdes', desc: 'Listos para conservar en nevera y calentar.', prep: 'Tamales de cilantro y maíz verde sellados al vacío.' },
+      { id: 'vac-anticuchos', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'anticuchos peruanos', nombre: 'Anticuchos con rachi listo para freír', desc: 'Macerados al estilo tradicional, listos para freír o plancha.', prep: 'Corazón y rachi macerados en ají panca, vinagre y comino.' },
+      { id: 'vac-higado', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'higado carretillero', nombre: 'Hígado estilo carretillero listo para freír', desc: 'Aderezado y envasado al vacío listo para freír.', prep: 'Hígado en aderezo carretillero de ají panca, ajo y orégano.' },
+      { id: 'vac-chicharron', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'chicharron de cerdo peruano', nombre: 'Chicharrón de cerdo', desc: 'Listo para dorar y disfrutar crujiente en casa.', prep: 'Panceta confitada en especias lista para terminar en sartén o freidora de aire.' },
+      { id: 'vac-jamon', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'jamon del pais peru', nombre: 'Jamón del país', desc: 'Corte artesanal listo para sánguches o tablas.', prep: 'Pierna de cerdo cocida en achiote y especias peruanas.' },
+      { id: 'vac-frijoles', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'frijoles criollos peruanos', nombre: 'Frijoles', desc: 'Frijoles criollos listos para calentar.', prep: 'Frejoles canarios aderezados a fuego lento.' },
+      { id: 'vac-yuca', cat: 'Envasados al Vacío', tag: 'AL VACÍO', query: 'yuca cocida frita', nombre: 'Yuca cocida', desc: 'Lista para calentar o freír al instante.', prep: 'Yuca seleccionada cocida en su punto y sellada al vacío.' },
+
+      // Ajíes
+      { id: 'aji-polleria', cat: 'Ajíes', tag: 'AJÍES', query: 'aji de polleria peruano', nombre: 'Ají de pollería', desc: 'Salsa cremosa clásica de ají amarillo y huacatay.', prep: 'Ají amarillo, huacatay, queso y especias.' },
+      { id: 'aji-chifero', cat: 'Ajíes', tag: 'AJÍES', query: 'aji chifero salsa', nombre: 'Ají chifero', desc: 'Salsa picante aromática ideal para chaufa y saltados.', prep: 'Ají limo, rocoto, vinagre de arroz y toque de kion.' }
+    ];
+
+    const cesta = {};
+    let catActual = 'Todos los Platos';
+
+    function actualizarContadores() {
+      document.getElementById('cnt-all').textContent = PLATOS.length;
+      document.getElementById('cnt-mariscos').textContent = PLATOS.filter(p => p.cat === 'Pescados y Mariscos').length;
+      document.getElementById('cnt-criollo').textContent = PLATOS.filter(p => p.cat === 'Platos Criollos').length;
+      document.getElementById('cnt-sopas').textContent = PLATOS.filter(p => p.cat === 'Sopas Peruanas').length;
+      document.getElementById('cnt-vacio').textContent = PLATOS.filter(p => p.cat === 'Envasados al Vacío').length;
+      document.getElementById('cnt-ajies').textContent = PLATOS.filter(p => p.cat === 'Ajíes').length;
+    }
+
+    function setCat(cat, btn) {
+      catActual = cat;
+      document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.classList.add('bg-white'); });
+      btn.classList.add('active'); btn.classList.remove('bg-white');
+      renderCarta();
+    }
+
+    const FOTOS_PLATOS = {
+      'ceviche': 'img/platos/ceviche.jpg',
+      'jalea-mixta': 'img/platos/jalea_mixta.jpg',
+      'arroz-mariscos': 'img/platos/arroz_con_mariscos.jpg',
+      'chaufa-mariscos': 'img/platos/chaufa_de_mariscos.jpg',
+      'parihuela': 'img/platos/parihuela.jpg',
+      'arroz-pato-pollo': 'img/platos/arroz_con_pato_o_pollo.jpg',
+      'seco-res': 'img/platos/seco_de_res_con_frijoles_y_arroz.jpg',
+      'pato-norteno': 'img/platos/pato_guisado_estilo_norteno_con_yuca_y_arroz.jpg',
+      'aji-gallina': 'img/platos/aji_de_gallina.jpg',
+      'carapulcra-sopa-seca': 'img/platos/carapulcra_con_sopa_seca.jpg',
+      'asado-res': 'img/platos/asado_de_res_con_pure_y_arroz.jpg',
+      'tallarines-verdes': 'img/platos/tallarines_verdes_con_chuleta_y_papa_a_la_huancaina.jpg',
+      'tallarines-rojos': 'img/platos/tallarines_rojos_de_pollo_con_papa_a_la_huancaina.jpg',
+      'tamales-verdes-criollos': 'img/platos/tamales_verdes_criollos.jpg',
+      'sopa-menestron': 'img/platos/sopa_menestron.jpg',
+      'sopa-criolla': 'img/platos/sopa_criolla.jpg',
+      'caldo-gallina': 'img/platos/caldo_de_gallina.jpg',
+      'sopa-shambar': 'img/platos/sopa_shambar.jpg',
+      'sopa-mote': 'img/platos/sopa_de_mote.jpg',
+      'vac-seco': 'img/platos/envasado_seco_de_res.jpg',
+      'vac-pato': 'img/platos/envasado_pato_guisado.jpg',
+      'vac-asado': 'img/platos/envasado_asado_de_res.jpg',
+      'vac-carrilleras': 'img/platos/envasado_carrilleras_de_res_cerdo.jpg',
+      'vac-carapulcra': 'img/platos/envasado_carapulcra.jpg',
+      'vac-tamales-criollos': 'img/platos/envasado_tamales_criollos.jpg',
+      'vac-tamales-verdes': 'img/platos/envasado_tamales_verdes.jpg',
+      'vac-anticuchos': 'img/platos/envasado_anticuchos_con_rachi.jpg',
+      'vac-higado': 'img/platos/envasado_higado_estilo_carretillero.jpg',
+      'vac-chicharron': 'img/platos/envasado_chicharron_de_cerdo.jpg',
+      'vac-jamon': 'img/platos/envasado_jamon_del_pais.jpg',
+      'vac-frijoles': 'img/platos/envasado_frijoles.jpg',
+      'vac-yuca': 'img/platos/envasado_yuca_cocida.jpg',
+      'aji-polleria': 'img/platos/aji_de_polleria.jpg',
+      'aji-chifero': 'img/platos/aji_chifero.jpg'
+    };
+
+    function urlFotoPlato(p) {
+      return FOTOS_PLATOS[p.id] || 'logo.jpg';
+    }
+
+    function renderCarta() {
+      const q = (document.getElementById('buscador').value || '').toLowerCase().trim();
+      const lista = PLATOS.filter(p => (catActual === 'Todos los Platos' || p.cat === catActual) && (!q || p.nombre.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
+      document.getElementById('contador-visible').textContent = `Mostrando ${lista.length} platos`;
+      document.getElementById('grid-carta').innerHTML = lista.map(p => `
+        <article class="bg-white rounded-2xl border border-[#E8DFD3] overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="relative h-44 bg-[#FAF6F0]">
+            <span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-md bg-[#2C1A12]/90 text-white text-[10px] font-bold uppercase tracking-wider">${p.tag}</span>
+            <img src="${urlFotoPlato(p)}" alt="${p.nombre}" loading="lazy" onerror="this.onerror=null; this.src='logo.jpg'; this.classList.add('logo-fallback');" class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <h3 class="font-cinzel text-sm font-bold uppercase tracking-wide text-[#2C1A12] leading-snug">${p.nombre}</h3>
+              <p class="text-xs text-[#6B6259] leading-relaxed">${p.desc}</p>
+            </div>
+            <div class="card-actions grid grid-cols-2 gap-2 pt-2 border-t border-[#E8DFD3]">
+              <button onclick="abrirFicha('${p.id}')" class="py-2 rounded-lg border border-[#E8DFD3] hover:border-[#2C1A12] text-xs font-bold text-[#2C1A12] transition">+ Ficha</button>
+              <button onclick="addCesta('${p.id}')" class="py-2 rounded-lg bg-[#B44318] hover:bg-[#963612] text-white text-xs font-bold transition">+ Añadir</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addCesta(id) {
+      cesta[id] = (cesta[id] || 0) + 1;
+      actualizarCesta();
+    }
+
+    function modCesta(id, delta) {
+      const next = (cesta[id] || 0) + delta;
+      if (next <= 0) delete cesta[id];
+      else cesta[id] = next;
+      actualizarCesta();
+    }
+
+    function actualizarCesta() {
+      let totalUds = 0, html = '';
+      for (const p of PLATOS) {
+        const c = cesta[p.id] || 0;
+        if (c > 0) {
+          totalUds += c;
+          html += `<div class="flex items-center justify-between gap-2 bg-[#FAF6F0] p-3 rounded-xl border border-[#E8DFD3]"><span class="font-semibold text-[#2C1A12] text-xs">${c}x ${p.nombre}</span><div class="flex gap-1"><button onclick="modCesta('${p.id}',-1)" class="w-6 h-6 rounded border border-[#E8DFD3] bg-white font-bold">-</button><button onclick="modCesta('${p.id}',1)" class="w-6 h-6 rounded bg-[#B44318] text-white font-bold">+</button></div></div>`;
+        }
+      }
+      document.getElementById('cesta-count').textContent = totalUds;
+      document.getElementById('cesta-items').innerHTML = html || '<p>Tu cesta está vacía. Añade platos de la carta para consultar disponibilidad.</p>';
+    }
+
+    function toggleCesta() {
+      document.getElementById('drawer-cesta').classList.toggle('translate-x-full');
+    }
+
+    function abrirFicha(id) {
+      const p = PLATOS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('ficha-img').src = urlFotoPlato(p);
+      document.getElementById('ficha-tag').textContent = p.tag;
+      document.getElementById('ficha-nombre').textContent = p.nombre;
+      document.getElementById('ficha-desc').textContent = p.desc;
+      document.getElementById('ficha-prep').textContent = p.prep;
+      document.getElementById('ficha-add').onclick = () => { addCesta(p.id); cerrarFicha(); };
+      const m = document.getElementById('modal-ficha');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function cerrarFicha() {
+      const m = document.getElementById('modal-ficha');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function enviarPedidoWA() {
+      const lineas = [];
+      for (const p of PLATOS) {
+        const c = cesta[p.id] || 0;
+        if (c > 0) lineas.push(`- ${c}x ${p.nombre}`);
+      }
+      if (!lineas.length) { alert('Añade al menos un plato a Mi Cesta.'); return; }
+      const msg = `Hola Raíces & Sabores, quiero consultar disponibilidad y pedir:\n${lineas.join('\n')}`;
+      window.open(`https://wa.me/34624720522?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    actualizarContadores();
+    renderCarta();
+  </script>
+</body>
+</html>
